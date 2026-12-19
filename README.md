@@ -7,23 +7,12 @@
 基于 [codex-antigravity-dual-loop](https://github.com/Evanxy666-ux/codex-antigravity-dual-loop) 的本地 OS 文件锁状态机，把**多终端接力、多模块 `git worktree` 并行开发、主端集成与 Antigravity 独立巡检验收**整合成几条极简命令，彻底告别跨设备、换账号时的重复复制粘贴与人工盯盘。
 
 ```mermaid
-flowchart TD
-    U["发起人 / 导师 / 个人（主机 Antigravity）"] -->|首次询问确认路径与模块| B["dual-loop-orch bootstrap"]
-    B --> W1["Worktree A · 模块 A 信箱"]
-    B --> W2["Worktree B · 模块 B 信箱"]
-    B --> WI["主仓库 · integration 总集成信箱"]
-
-    C1["设备 1 / 账号 1 / 学生 A<br/>dual-loop-orch resume"] --> W1
-    C1 -->|额度耗尽 pause → 换账号 resume| C2["设备 2 / 账号 2<br/>无缝接力租约"]
-    C2 --> W1
-
-    C3["学生 B / 协作者 B<br/>dual-loop-orch resume"] --> W2
-
-    W1 & W2 -->|submit 自动算清单哈希并等待| AGY["主机 Antigravity 单一 10 分钟巡检<br/>dual-loop-orch patrol"]
-    AGY -->|逐模块独立复测并签发 MODULE_APPROVED| WI
-    AGY -->|有问题则打回重做（第 3 轮熔断）| W1
-    HOST["主机整合 Codex<br/>summary + resume --role integrator"] --> WI
-    WI --> AGY
+flowchart LR
+    A["A 端（执行 / 接力）<br/>resume · pause · submit"] -->|提交| C["C 端（主端：巡检 + 集成）<br/>patrol · 复测 · 合并终审"]
+    B["B 端（并行模块）<br/>resume · pause · submit"] -->|提交| C
+    C -.->|打回| A
+    C -.->|打回| B
+    C -->|全部通过| D["集成完成"]
 ```
 
 ---
